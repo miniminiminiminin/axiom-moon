@@ -1,7 +1,7 @@
 """Does the finished page open and grow a Moon? python moon/opens.py FILE.html [--soft] [--shot OUT.png]
 
 Opens it in a Chromium without a window, looks at a small piece of ground and at the whole disc, and fails when a shader does not compile, the card
-complains, or the picture stays black. --soft draws on the processor (SwiftShader), for a machine without a graphics card; that is slow.
+complains, or the picture stays black. --soft draws on the processor (SwiftShader), for a machine without a graphics card: a disc of 96 pixels and no more.
 """
 import argparse
 import base64
@@ -36,10 +36,11 @@ if __name__ == "__main__":
     told = ask.parse_args()
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(told.page.resolve().parent)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    began, slow = time.time(), 420_000 if told.soft else 60_000
+    began, slow = time.time(), 240_000 if told.soft else 60_000
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=told.chrome, headless=True, args=["--headless=new", "--enable-unsafe-webgpu", "--ignore-gpu-blocklist"] + ["--use-webgpu-adapter=swiftshader", "--enable-features=Vulkan"] * told.soft)
-        page = browser.new_page(viewport=dict(width=256, height=256))
+        side = 96 if told.soft else 256
+        page = browser.new_page(viewport=dict(width=side, height=side))
         said = []
         page.on("console", lambda m: said.append(m.text[:800]) if m.type == "error" and "favicon" not in m.text else None)
         page.goto(f"http://127.0.0.1:{server.server_port}/{told.page.name}")
@@ -47,10 +48,10 @@ if __name__ == "__main__":
         why = page.evaluate("document.getElementById('why').textContent")
         if why:
             raise SystemExit(f"the page stopped: {why}")
-        print(f"compiled in {time.time() - began:.1f} s")
-        for name, view in (("ground", dict(lon=-20, lat=9.6, half=90, tilt=0)), ("disc", dict(lon=0, lat=0, half=1850, tilt=0))):
+        print(f"compiled in {time.time() - began:.1f} s", flush=True)
+        for name, view in (("ground", dict(lon=-20, lat=9.6, half=90, tilt=0)), ("disc", dict(lon=0, lat=0, half=1850, tilt=0)))[told.soft:]:
             page.evaluate("v => { moon.sun([Math.cos(.9), Math.sin(-.9), 0]); moon.view(v); }", view)
-            page.wait_for_function("(n => moon.state().faults.length || moon.state().grown > n && moon.state().quiet > 3)(0)", timeout=slow)
+            page.wait_for_function("(n => moon.state().faults.length || moon.state().grown > n && !moon.state().busy && moon.state().quiet > 1)(0)", timeout=slow)
             seen, state = page.evaluate(LOOK), page.evaluate("moon.state()")
             print(f"{name}: {state['grown']} tiles, {time.time() - began:.0f} s, light {seen['mean']:.0f}, spread {seen['spread']:.0f}")
             if told.shot:

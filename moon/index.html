@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Axiom · 달</title>
+<meta name="description" content="보는 사람의 그래픽카드에서 그 자리에서 자라는 달. 사진은 한 장도 없습니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Cpath d='M16 3a13 13 0 1 0 0 26 17 17 0 0 0 0-26z' fill='%23dcd9d4'/%3E%3C/svg%3E">
+<style>
+:root{--edge:max(24px,env(safe-area-inset-left));--quiet:#ffffffc4;--line:#ffffff2e}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:#fff;font:400 14px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+header,nav,#where{text-shadow:0 0 2px #000,0 1px 8px #000000d0}
+#foot{position:fixed;left:0;right:0;bottom:0;height:170px;pointer-events:none;background:linear-gradient(#0000,#000c 70%)}
+#edge{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;background:linear-gradient(#000000b8,#0000 130px),linear-gradient(90deg,#000000b0,#0000 260px)}
+.near #edge{opacity:1}
+#globe{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none}
+header{position:fixed;left:var(--edge);top:max(22px,env(safe-area-inset-top));pointer-events:none}
+h1{font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-.01em}
+#when{margin-top:4px;color:var(--quiet);font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,canvas:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:2px}
+nav{position:fixed;left:var(--edge);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start}
+nav button{height:36px;color:var(--quiet);white-space:nowrap}
+nav button:hover{color:#fff}
+nav button[aria-current=true]{color:#fff;font-weight:600}
+#month{position:fixed;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));width:100%;height:64px;cursor:grab;touch-action:none}
+#month:active{cursor:grabbing}
+#back{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 72px);transform:translateX(-50%);height:36px;padding:0 16px;border-radius:18px;background:#fff;color:#111;font-weight:600}
+#where{position:fixed;right:var(--edge);top:max(26px,env(safe-area-inset-top));text-align:right;color:var(--quiet);font-variant-numeric:tabular-nums;pointer-events:none}
+#scale{display:block;margin:6px 0 0 auto;height:5px;border:1px solid var(--quiet);border-top:0}
+#stop{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:32px;background:#000}
+[hidden]{display:none!important}
+@media(max-width:720px),(max-aspect-ratio:13/10){
+:root{--edge:20px}
+#edge{background:linear-gradient(#000000b8,#0000 150px)}
+nav{left:0;right:0;top:auto;justify-content:safe center;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px);transform:none;flex-direction:row;gap:20px;padding:0 var(--edge);overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{height:44px}
+#back{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 122px)}
+}
+</style>
+</head>
+<body>
+<canvas id="globe" tabindex="0" aria-label="달. 끌어서 돌리고 휠이나 두 손가락으로 다가갑니다"></canvas>
+<div id="edge"></div><div id="foot"></div>
+<header><h1>달</h1><p id="when"></p></header>
+<div id="where"><span id="place"></span><span id="scale"></span></div>
+<nav id="places" aria-label="가 볼 곳"></nav>
+<button id="back" hidden>지금 달</button>
+<canvas id="month" tabindex="0" role="slider" aria-label="날짜"></canvas>
+<div id="stop" hidden><p id="why"></p></div>
+<script type="module" src="moon.js"></script>
+</body>
+</html>
